@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحان الشامل المطور (6 أسئلة) - كركوك إلى كربلاء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Tajawal:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+        }
+        .exam-paper {
+            background-color: #ffffff;
+            background-image: repeating-linear-gradient(transparent, transparent 31px, #e2e8f0 31px, #e2e8f0 32px);
+            background-size: 100% 32px;
+        }
+        @media print {
+            body { background-color: white; }
+            .no-print { display: none !important; }
+            .print-break { page-break-before: always; }
+            .exam-container { box-shadow: none !important; border: 3px solid #312e81 !important; background-image: none !important; }
+        }
+        .question-number {
+            color: #4338ca;
+            font-weight: 900;
+        }
+        .modal-bg {
+            background-color: rgba(30, 27, 75, 0.85);
+            backdrop-filter: blur(6px);
+        }
+        .underline-mistake {
+            text-decoration: underline;
+            text-decoration-color: #e11d48;
+            text-decoration-thickness: 3px;
+            font-weight: bold;
+            color: #be123c;
+        }
+        .list-box {
+            border: 2px dashed #6366f1;
+            background-color: #eef2ff;
+        }
+    </style>
+</head>
+<body class="py-10 px-4 text-gray-900">
+
+    <!-- شريط التحكم -->
+    <div class="max-w-4xl mx-auto mb-6 flex flex-wrap gap-4 justify-between items-center no-print">
+        <button onclick="window.print()" class="bg-indigo-950 hover:bg-black text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-300 flex items-center">
+            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            طباعة الأسئلة
+        </button>
+        <button onclick="openAuthModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg shadow-lg transition duration-300 flex items-center">
+            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            الخزانة السرية (1122)
+        </button>
+    </div>
+
+    <!-- النافذة المنبثقة للرمز السري -->
+    <div id="authModal" class="fixed inset-0 modal-bg flex items-center justify-center z-50 hidden no-print">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full text-center border-t-4 border-indigo-600 transform transition-all">
+            <div class="mb-4 text-indigo-700">
+                <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2 font-['Tajawal']">صلاحية المصحح</h3>
+            <p class="text-gray-500 mb-6 text-sm">يرجى إدخال الرمز السري لعرض مفتاح الأجوبة.</p>
+            
+            <input type="password" id="secretCodeInput" class="w-full text-center text-2xl tracking-[0.5em] border-2 border-gray-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-200 rounded-lg p-3 mb-4 outline-none transition" placeholder="••••" maxlength="4">
+            
+            <p id="errorMsg" class="text-red-500 text-sm font-bold mb-4 hidden">الرمز غير صحيح، حاول مجدداً.</p>
+            
+            <div class="flex gap-3">
+                <button onclick="closeAuthModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 rounded-lg transition">إلغاء</button>
+                <button onclick="verifyCode()" class="flex-1 bg-indigo-700 hover:bg-indigo-800 text-white font-bold py-2 rounded-lg transition">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ورقة الامتحان -->
+    <div class="exam-container max-w-4xl mx-auto border-4 border-indigo-950 p-8 shadow-2xl relative exam-paper rounded-xl">
+        
+        <!-- الترويسة -->
+        <div class="flex flex-col md:flex-row justify-between items-center border-b-[3px] border-indigo-950 pb-4 mb-8 text-center md:text-right">
+            <div class="mb-4 md:mb-0 w-full md:w-1/3 leading-relaxed font-bold text-indigo-950">
+                جمهورية العراق<br>
+                وزارة التربية<br>
+                اللجنة الدائمة للامتحانات
+            </div>
+            <div class="mb-4 md:mb-0 w-full md:w-1/3 text-center">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Emblem_of_Iraq.svg/100px-Emblem_of_Iraq.svg.png" alt="شعار الجمهورية" class="h-16 mx-auto mb-2 grayscale opacity-90">
+                <h1 class="font-black text-2xl md:text-3xl text-indigo-900 tracking-wide">الامتحان الشامل المطور</h1>
+                <h2 class="font-bold text-lg text-indigo-700 mt-1">مادة الاجتماعيات - السادس الابتدائي</h2>
+            </div>
+            <div class="w-full md:w-1/3 md:text-left leading-relaxed font-bold text-indigo-950">
+                الموضوع: (من كركوك إلى كربلاء)<br>
+                الوقت المخصص: ساعتان<br>
+                الدرجة الكلية: (100 درجة)
+            </div>
+        </div>
+
+        <div class="text-center font-bold text-lg bg-red-50 py-3 border border-red-400 rounded mb-8 shadow-sm text-red-900">
+            ملاحظة هامة جداً: الإجابة عن جـمـيـع الأسئلة الـسـتـة (لا يوجد ترك سؤال بالكامل). تم توزيع الدرجات حسب الأهمية.
+        </div>
+
+        <!-- الأسئلة -->
+        <div class="space-y-8 text-lg font-medium text-slate-900">
+            
+            <!-- السؤال الأول -->
+            <div class="relative bg-white/80 p-4 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-bold text-xl flex items-center"><span class="question-number text-2xl ml-2">س1/</span> عّرف <span class="text-red-600 underline mx-1">خمسة</span> فقط مما يأتي:</h3>
+                    <span class="text-sm font-bold text-indigo-800 border border-indigo-300 px-3 py-1 rounded bg-white">(15 درجة)</span>
+                </div>
+                <div class="pr-8 grid grid-cols-2 md:grid-cols-3 gap-5 font-bold text-indigo-950">
+                    <p>1- بابا كركر</p>
+                    <p>2- سدة الكوت</p>
+                    <p>3- تل أسمر</p>
+                    <p>4- شثاثة (عين التمر)</p>
+                    <p>5- الجنائن المعلقة</p>
+                    <p>6- المدينة المدورة</p>
+                </div>
+            </div>
+
+            <!-- السؤال الثاني -->
+            <div class="relative bg-white/80 p-4 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-bold text-xl flex items-center"><span class="question-number text-2xl ml-2">س2/</span> ضع كلمة (صح) أو (خطأ) أمام العبارات الآتية (بدون ترك):</h3>
+                    <span class="text-sm font-bold text-indigo-800 border border-indigo-300 px-3 py-1 rounded bg-white">(15 درجة)</span>
+                </div>
+                <div class="pr-8 space-y-4 font-semibold text-slate-800">
+                    <p>1- يعد نهر الفرات الشريان الحيوي للأنشطة الاقتصادية في محافظة بغداد. ( )</p>
+                    <p>2- سميت مدينة تكريت بهذا الاسم لأن أهلها اشتهروا قديماً بالتجارة. ( )</p>
+                    <p>3- تعد محافظة الأنبار أكبر محافظات العراق من حيث المساحة. ( )</p>
+                    <p>4- بنى مدينة واسط القائد الحجاج بن يوسف الثقفي عام 145 هـ. ( )</p>
+                    <p>5- تقع بحيرة الرزازة بين محافظتي كربلاء المقدسة ومحافظة الأنبار. ( )</p>
+                </div>
+            </div>
+
+            <!-- السؤال الثالث -->
+            <div class="relative bg-white/80 p-4 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-bold text-xl flex items-center"><span class="question-number text-2xl ml-2">س3/</span> أجب عن الفرعين الآتيين:</h3>
+                    <span class="text-sm font-bold text-indigo-800 border border-indigo-300 px-3 py-1 rounded bg-white">(20 درجة)</span>
+                </div>
+                <div class="pr-8 space-y-6">
+                    <div>
+                        <p class="font-bold mb-3 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (أ): اختر الإجابة الصحيحة <span class="text-sm font-normal text-gray-600">(10 درجات)</span></p>
+                        <ol class="list-decimal list-inside space-y-2 pr-4 font-semibold text-slate-800">
+                            <li>زقورة بورسيبا تقع في محافظة ( صلاح الدين - بابل - ديالى ).</li>
+                            <li>سد حمرين يقع على نهر ( دجلة - الفرات - ديالى ).</li>
+                            <li>الوالي العثماني الذي بنى مدينة الرمادي الحديثة هو ( مدحت باشا - سليمان باشا - الحجاج بن يوسف ).</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-3 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (ب): صحح الخطأ <span class="text-sm font-normal text-gray-600">(10 درجات)</span></p>
+                        <p class="mb-2 text-red-700 font-semibold">صحح الكلمات التي <span class="underline-mistake">تحتها خط</span>:</p>
+                        <ol class="list-decimal list-inside space-y-2 pr-4 font-semibold text-slate-800">
+                            <li>تعتمد محافظة كربلاء على نهر <span class="underline-mistake">دجلة</span> والمياه الجوفية.</li>
+                            <li>من أهم المعالم التاريخية في صلاح الدين <span class="underline-mistake">المدرسة المستنصرية</span>.</li>
+                            <li>نهر الغراف هو أحد فروع نهر دجلة عند سدة <span class="underline-mistake">الهندية</span>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- السؤال الرابع -->
+            <div class="relative bg-white/80 p-4 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-bold text-xl flex items-center"><span class="question-number text-2xl ml-2">س4/</span> أجب عن فرعين فقط:</h3>
+                    <span class="text-sm font-bold text-indigo-800 border border-indigo-300 px-3 py-1 rounded bg-white">(20 درجة)</span>
+                </div>
+                <div class="pr-8 space-y-6">
+                    <div>
+                        <p class="font-bold mb-2 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (أ): التنسيب الجغرافي <span class="text-sm font-normal text-gray-600">(10 درجات)</span></p>
+                        <p class="pr-4 font-semibold text-slate-800 mb-2">انسب المعالم الآتية لمحافظتها الصحيحة:</p>
+                        <div class="bg-indigo-50 p-3 rounded text-center font-bold text-indigo-900 tracking-wide border border-indigo-200">
+                            ( حصن الأخيضر ، حقول باي حسن ، سد حديثة ، مدينة كيش )
+                        </div>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-2 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (ب): التعاليل <span class="text-sm font-normal text-gray-600">(10 درجات)</span></p>
+                        <ol class="list-decimal list-inside space-y-2 pr-4 font-semibold text-slate-800">
+                            <li>تسمية محافظة ديالى بهذا الاسم.</li>
+                            <li>أهمية سدة الهندية في بابل.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-2 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (ج): مَن أكون؟ <span class="text-sm font-normal text-gray-600">(10 درجات)</span></p>
+                        <ol class="list-decimal list-inside space-y-2 pr-4 font-semibold text-slate-800">
+                            <li>"ملك بابلي عظيم، قمت بتأسيس مدينة الأنبار التاريخية."</li>
+                            <li>"خليفة عباسي، بنيت مدينة بغداد عام 145 هـ وجعلتها مدورة."</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- السؤال الخامس -->
+            <div class="relative bg-white/80 p-4 rounded-lg border border-indigo-200">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-bold text-xl flex items-center"><span class="question-number text-2xl ml-2">س5/</span> الخرائط والتاريخ:</h3>
+                    <span class="text-sm font-bold text-indigo-800 border border-indigo-300 px-3 py-1 rounded bg-white">(15 درجة)</span>
+                </div>
+                <div class="pr-8 space-y-6">
+                    <div>
+                        <p class="font-bold mb-2 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (أ): <span class="text-sm font-normal text-gray-600">(8 درجات)</span></p>
+                        <p class="font-semibold text-slate-800 bg-slate-100 p-3 rounded">ارسم خريطة العراق موضحاً عليها: (نهر دجلة، نهر الفرات، محافظة الأنبار، محافظة واسط).</p>
+                    </div>
+                    <div>
+                        <p class="font-bold mb-2 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (ب): <span class="text-sm font-normal text-gray-600">(7 درجات)</span></p>
+                        <p class="font-semibold text-slate-800 bg-slate-100 p-3 rounded">تحدث بإيجاز عن الأهمية التاريخية والدينية لمدينة (كربلاء المقدسة) واذكر أهم معالمها الشاخصة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- السؤال السادس (الأنماط الجديدة المبتكرة) -->
+            <div class="relative bg-indigo-50 p-4 rounded-lg border-2 border-indigo-400 shadow-md print-break">
+                <div class="flex justify-between items-start mb-4">
+                    <h3 class="font-bold text-2xl flex items-center"><span class="question-number text-3xl ml-2">س6/</span> أنماط التفكير الحديثة:</h3>
+                    <span class="text-sm font-bold text-indigo-800 border border-indigo-300 px-3 py-1 rounded bg-white">(15 درجة)</span>
+                </div>
+                <div class="pr-8 space-y-8">
+                    
+                    <!-- نمط المزاوجة -->
+                    <div>
+                        <p class="font-bold mb-4 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (أ): زاوج (وصّل) بين اسم المدينة في القائمة (أ) وما يناسبها من وصف في القائمة (ب): <span class="text-sm font-normal text-gray-600">(8 درجات)</span></p>
+                        <div class="flex flex-col md:flex-row gap-6 font-bold text-slate-800">
+                            <div class="flex-1 list-box p-4 rounded-lg">
+                                <h4 class="text-center border-b-2 border-indigo-300 pb-2 mb-3 text-indigo-900">القائمة (أ)</h4>
+                                <ol class="list-decimal list-inside space-y-3">
+                                    <li>بعقوبة</li>
+                                    <li>سامراء</li>
+                                    <li>هيت</li>
+                                    <li>بابل</li>
+                                </ol>
+                            </div>
+                            <div class="flex-1 list-box p-4 rounded-lg">
+                                <h4 class="text-center border-b-2 border-indigo-300 pb-2 mb-3 text-indigo-900">القائمة (ب)</h4>
+                                <ul class="list-[upper-alpha] list-inside space-y-3">
+                                    <li>عاصمة العالم القديم، وفيها الجنائن المعلقة.</li>
+                                    <li>تعني (بيت العقوبة) وتقع في ديالى.</li>
+                                    <li>عاصمة المعتصم، وفيها جامع الملوية.</li>
+                                    <li>مدينة اشتهرت قديماً بكونها مصدراً لمادة القير.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- نمط استخرج الغريب -->
+                    <div>
+                        <p class="font-bold mb-3 text-indigo-900 border-r-4 border-indigo-600 pr-2">فرع (ب): دقّق الملاحظة واستخرج (الكلمة الغريبة) التي لا تنتمي للمجموعة مع ذكر السبب: <span class="text-sm font-normal text-gray-600">(7 درجات)</span></p>
+                        <div class="space-y-4 font-semibold text-slate-800">
+                            <div class="bg-white p-3 rounded border border-gray-300">
+                                <p>1. ( بابا كركر - حقل جمبور - حقل باي حسن - حقل نفط خانة )</p>
+                                <p class="text-indigo-600 text-sm mt-1">الكلمة الغريبة: ........................ السبب: ........................</p>
+                            </div>
+                            <div class="bg-white p-3 rounded border border-gray-300">
+                                <p>2. ( المدرسة المستنصرية - مبنى القشلة - المشهد الكاظمي - قصر العاشق )</p>
+                                <p class="text-indigo-600 text-sm mt-1">الكلمة الغريبة: ........................ السبب: ........................</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-14 text-center text-sm text-indigo-800 font-bold border-t-2 border-indigo-200 pt-6">
+            "الامتحانات ليست لقياس الحفظ فقط، بل لقياس الفهم ومرونة العقل.. ننتظر إبداعك!"
+        </div>
+    </div>
+
+    <!-- قسم الأجوبة النموذجية (مخفي) -->
+    <div id="answers" class="hidden max-w-4xl mx-auto mt-10 bg-white border-t-8 border-indigo-800 p-8 shadow-xl rounded-xl print-break mb-10">
+        <div class="flex justify-between items-center border-b-2 border-indigo-100 pb-5 mb-8">
+            <h2 class="font-black text-3xl text-indigo-900">مفتاح التصحيح السري (الامتحان الشامل المطور)</h2>
+            <button onclick="hideAnswers()" class="text-gray-500 hover:text-red-500 transition no-print" title="إغلاق الأجوبة">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <div class="space-y-8 text-slate-800">
+            <!-- جواب س1 -->
+            <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                <h4 class="font-bold text-xl text-indigo-800 mb-4 border-r-4 border-indigo-500 pr-3">جواب السؤال الأول (15 درجة - 3 درجات لكل تعريف):</h4>
+                <ul class="list-disc list-inside space-y-3 pr-4 font-medium">
+                    <li><span class="font-bold text-black">بابا كركر:</span> من أهم حقول النفط في كركوك.</li>
+                    <li><span class="font-bold text-black">سدة الكوت:</span> من مشاريع السيطرة والخزن في واسط على نهر دجلة، تتحكم بتوزيع المياه.</li>
+                    <li><span class="font-bold text-black">تل أسمر:</span> مدينة أثرية في ديالى، وازدهرت في العصر البابلي القديم.</li>
+                    <li><span class="font-bold text-black">شثاثة (عين التمر):</span> من أهم مصادر المياه الجوفية (الينابيع) في كربلاء المقدسة.</li>
+                    <li><span class="font-bold text-black">الجنائن المعلقة:</span> من المعالم الحضارية البارزة في بابل الأثرية (إحدى عجائب الدنيا).</li>
+                    <li><span class="font-bold text-black">المدينة المدورة:</span> مدينة بغداد التي بناها أبو جعفر المنصور 145 هـ بشكل دائري وسور.</li>
+                </ul>
+            </div>
+
+            <!-- جواب س2 -->
+            <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                <h4 class="font-bold text-xl text-indigo-800 mb-4 border-r-4 border-indigo-500 pr-3">جواب السؤال الثاني (15 درجة - 3 درجات لكل نقطة):</h4>
+                <ol class="list-decimal list-inside space-y-2 pr-4 font-bold text-black text-lg">
+                    <li>( خطأ ) - الشريان الحيوي לבغداد هو نهر دجلة.</li>
+                    <li>( صح )</li>
+                    <li>( صح )</li>
+                    <li>( خطأ ) - الحجاج بن يوسف بنى واسط عام 78 هـ وليس 145 هـ.</li>
+                    <li>( صح )</li>
+                </ol>
+            </div>
+
+            <!-- جواب س3 -->
+            <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                <h4 class="font-bold text-xl text-indigo-800 mb-4 border-r-4 border-indigo-500 pr-3">جواب السؤال الثالث (20 درجة):</h4>
+                <div class="mb-4">
+                    <p class="font-bold text-lg text-indigo-900 mb-2">فرع (أ) - الاختيارات (10 درجات):</p>
+                    <ol class="list-decimal list-inside space-y-2 pr-4 font-bold text-black text-lg">
+                        <li>بابل</li>
+                        <li>ديالى</li>
+                        <li>مدحت باشا</li>
+                    </ol>
+                </div>
+                <div class="border-t border-slate-200 pt-4">
+                    <p class="font-bold text-lg text-indigo-900 mb-2">فرع (ب) - تصحيح الخطأ (10 درجات):</p>
+                    <ol class="list-decimal list-inside space-y-2 pr-4 font-bold text-black text-lg">
+                        <li>الفرات <span class="text-sm font-normal text-gray-500">(بدل دجلة)</span></li>
+                        <li>جامع الملوية / قصر العاشق <span class="text-sm font-normal text-gray-500">(بدل المدرسة المستنصرية)</span></li>
+                        <li>الكوت <span class="text-sm font-normal text-gray-500">(بدل الهندية)</span></li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- جواب س4 -->
+            <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                <h4 class="font-bold text-xl text-indigo-800 mb-4 border-r-4 border-indigo-500 pr-3">جواب السؤال الرابع (20 درجة - الإجابة عن فرعين):</h4>
+                <div class="space-y-6">
+                    <div>
+                        <p class="font-bold text-lg text-indigo-900 mb-2">فرع (أ) - التنسيب (10 درجات):</p>
+                        <ul class="space-y-2 pr-4 font-bold text-black text-lg">
+                            <li>حصن الأخيضر <span class="text-indigo-600 mx-2"><--</span> كربلاء</li>
+                            <li>حقول باي حسن <span class="text-indigo-600 mx-2"><--</span> كركوك</li>
+                            <li>سد حديثة <span class="text-indigo-600 mx-2"><--</span> الأنبار</li>
+                            <li>مدينة كيش <span class="text-indigo-600 mx-2"><--</span> بابل</li>
+                        </ul>
+                    </div>
+                    <div class="border-t border-slate-200 pt-4">
+                        <p class="font-bold text-lg text-indigo-900 mb-2">فرع (ب) - التعاليل (10 درجات):</p>
+                        <ol class="list-decimal list-inside space-y-2 pr-4 font-medium text-gray-800">
+                            <li><span class="font-bold text-black">تسمية ديالى:</span> نسبة إلى نهر ديالى الرافد المهم فيها.</li>
+                            <li><span class="font-bold text-black">أهمية سدة الهندية:</span> تتحكم في توزيع المياه بين شط الحلة وشط الهندية.</li>
+                        </ol>
+                    </div>
+                    <div class="border-t border-slate-200 pt-4">
+                        <p class="font-bold text-lg text-indigo-900 mb-2">فرع (ج) - مَن أكون (10 درجات):</p>
+                        <ol class="list-decimal list-inside space-y-2 pr-4 font-bold text-black text-lg">
+                            <li>الملك نبوخذ نصر.</li>
+                            <li>الخليفة أبو جعفر المنصور.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- جواب س5 -->
+            <div class="bg-slate-50 p-5 rounded-lg border border-slate-200">
+                <h4 class="font-bold text-xl text-indigo-800 mb-4 border-r-4 border-indigo-500 pr-3">جواب السؤال الخامس (15 درجة):</h4>
+                <div class="mb-4">
+                    <p class="font-bold text-lg text-indigo-900 mb-2">فرع (أ) - الخريطة (8 درجات):</p>
+                    <p class="font-medium text-gray-700">تأشير نهري دجلة والفرات، الأنبار (غرباً)، واسط (شرقاً).</p>
+                </div>
+                <div class="border-t border-slate-200 pt-4">
+                    <p class="font-bold text-lg text-indigo-900 mb-2">فرع (ب) - كربلاء المقدسة (7 درجات):</p>
+                    <p class="font-medium text-gray-800 mb-2">يعود أصلها لبابلي، وهي مركز ديني مهم للإسلام والمسلمين.</p>
+                    <p class="font-medium text-gray-800">أهم المعالم: الروضة الحسينية، الروضة العباسية.</p>
+                </div>
+            </div>
+
+            <!-- جواب س6 -->
+            <div class="bg-indigo-100 p-5 rounded-lg border-2 border-indigo-300">
+                <h4 class="font-bold text-xl text-indigo-900 mb-4 border-r-4 border-indigo-600 pr-3">جواب السؤال السادس (15 درجة - الأنماط الجديدة):</h4>
+                
+                <div class="mb-6">
+                    <p class="font-bold text-lg text-indigo-900 mb-3">فرع (أ) - المزاوجة (8 درجات):</p>
+                    <ul class="space-y-2 pr-4 font-bold text-black text-lg bg-white p-4 rounded shadow-sm">
+                        <li>1. بعقوبة <span class="text-indigo-600 mx-2">---></span> (B) تعني بيت العقوبة وتقع في ديالى.</li>
+                        <li>2. سامراء <span class="text-indigo-600 mx-2">---></span> (C) عاصمة المعتصم، وفيها الملوية.</li>
+                        <li>3. هيت <span class="text-indigo-600 mx-2">---></span> (D) مدينة اشتهرت قديماً بكونها مصدراً للقير.</li>
+                        <li>4. بابل <span class="text-indigo-600 mx-2">---></span> (A) عاصمة العالم القديم، وفيها الجنائن المعلقة.</li>
+                    </ul>
+                </div>
+
+                <div class="border-t border-indigo-200 pt-4">
+                    <p class="font-bold text-lg text-indigo-900 mb-3">فرع (ب) - استخرج الغريب (7 درجات):</p>
+                    <div class="space-y-4 font-medium text-gray-800">
+                        <div class="bg-white p-3 rounded shadow-sm">
+                            <p><span class="font-bold text-black">1. الكلمة الغريبة:</span> ( حقل نفط خانة ).</p>
+                            <p><span class="font-bold text-black">السبب:</span> لأن حقل نفط خانة يقع في محافظة (ديالى)، بينما بقية الحقول (بابا كركر، جمبور، باي حسن) تقع جميعها في محافظة (كركوك).</p>
+                        </div>
+                        <div class="bg-white p-3 rounded shadow-sm">
+                            <p><span class="font-bold text-black">2. الكلمة الغريبة:</span> ( قصر العاشق ).</p>
+                            <p><span class="font-bold text-black">السبب:</span> لأن قصر العاشق يقع في محافظة (صلاح الدين)، بينما بقية المعالم تقع في (العاصمة بغداد).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- سكربت الرمز السري -->
+    <script>
+        const correctSecret = "1122"; 
+        
+        const modal = document.getElementById('authModal');
+        const input = document.getElementById('secretCodeInput');
+        const errorMsg = document.getElementById('errorMsg');
+        const answersDiv = document.getElementById('answers');
+
+        function openAuthModal() {
+            if (answersDiv.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                input.value = '';
+                errorMsg.classList.add('hidden');
+                input.focus();
+            } else {
+                hideAnswers(); 
+            }
+        }
+
+        function closeAuthModal() {
+            modal.classList.add('hidden');
+        }
+
+        function verifyCode() {
+            if (input.value === correctSecret) {
+                closeAuthModal();
+                answersDiv.classList.remove('hidden');
+                setTimeout(() => {
+                    answersDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            } else {
+                errorMsg.classList.remove('hidden');
+                input.value = ''; 
+                input.focus();
+            }
+        }
+
+        function hideAnswers() {
+            answersDiv.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+        }
+
+        input.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                verifyCode();
+            }
+        });
+    </script>
+</body>
+</html>
